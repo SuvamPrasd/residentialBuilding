@@ -38,7 +38,12 @@ main{flex:1;padding:16px 20px 20px;display:flex}
 #cap{position:absolute;left:16px;top:14px;pointer-events:none;font-size:13px;line-height:1.5}
 #cap b{display:block;font-size:15px}
 #cap span,#hint{font-size:12px;color:var(--muted)}
-#hint{position:absolute;left:16px;bottom:12px;pointer-events:none}
+#hint{position:absolute;left:16px;bottom:12px;max-width:calc(100% - 80px);pointer-events:none}
+#zoom{position:absolute;right:16px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#zoom button{width:38px;height:38px;font:inherit;font-size:18px;line-height:1;background:var(--bg);color:var(--fg);border:1px solid var(--fg);cursor:pointer;padding:0}
+#zoom button:hover{background:var(--fg);color:var(--bg)}
+#zoom button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#zoom #zr{font-size:11px}
 #tip{position:absolute;left:0;top:0;width:min(700px,calc(100% - 16px));background:#000;color:#fff;border:1px solid #fff;padding:18px 20px 12px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:5;box-shadow:0 18px 50px rgba(0,0,0,.7)}
 #tip.on{opacity:1}
 .t{display:grid;grid-template-columns:240px 1fr;gap:18px}
@@ -80,8 +85,9 @@ main{flex:1;padding:16px 20px 20px;display:flex}
   <div id="canvas">
     <div id="stage"></div>
     <div id="cap"><b>Sector 20, Kharghar, Navi Mumbai</b><span>20 floors · sample data</span></div>
-    <div id="hint">Drag to rotate. Hover a floor for a preview, click for full details.</div>
+    <div id="hint">Drag to rotate. Drag to rotate, scroll or pinch to zoom. Hover a floor for a preview, click for details.</div>
     <div id="tip" role="status"></div>
+    <div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">Reset</button></div>
   </div>
 </main>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Floor details"><div class="mbar"><b>Residential building · Sector 20, Kharghar, Navi Mumbai</b><button id="mx">Close</button></div><div id="mb"></div></div>
@@ -213,14 +219,14 @@ main{flex:1;padding:16px 20px 20px;display:flex}
   }
 
   /* ---- view ---- */
-  var trz=rz,trx=rx,vz=0,vx=0,raf=0;
+  var trz=rz,trx=rx,vz=0,vx=0,raf=0,zm=1,tzm=1;
   function tick(){
     if(!drag){trz+=vz;trx=Math.max(20,Math.min(85,trx+vx));vz*=.94;vx*=.94;}
-    rz+=(trz-rz)*.25;rx+=(trx-rx)*.25;apply();
-    raf=(drag||Math.abs(vz)>.02||Math.abs(vx)>.02||Math.abs(trz-rz)>.02||Math.abs(trx-rx)>.02)?requestAnimationFrame(tick):0;
+    rz+=(trz-rz)*.25;rx+=(trx-rx)*.25;zm+=(tzm-zm)*.25;apply();
+    raf=(drag||Math.abs(vz)>.02||Math.abs(vx)>.02||Math.abs(trz-rz)>.02||Math.abs(trx-rx)>.02||Math.abs(tzm-zm)>.002)?requestAnimationFrame(tick):0;
   }
   function kick(){if(!raf)raf=requestAnimationFrame(tick);}
-  function apply(){stage.style.transform='scale('+scale+') rotateX('+rx+'deg) rotateZ('+rz+'deg) translateZ('+(-H*N/2)+'px)';}
+  function apply(){stage.style.transform='scale('+scale*zm+') rotateX('+rx+'deg) rotateZ('+rz+'deg) translateZ('+(-H*N/2)+'px)';}
   function fit(){var r=cv.getBoundingClientRect();scale=Math.max(.4,Math.min(r.height/640,r.width/560,1.4));apply();}
   window.addEventListener('resize',fit);fit();
 
@@ -253,6 +259,20 @@ main{flex:1;padding:16px 20px 20px;display:flex}
   function openM(f){mb.innerHTML=fullHTML(f);md.classList.add('on');md.scrollTop=0;mx.focus();}
   function closeM(){md.classList.remove('on');}
   mx.addEventListener('click',closeM);
+  function cl(v){return Math.max(.5,Math.min(3,v));}
+  cv.addEventListener('wheel',function(e){e.preventDefault();tzm=cl(tzm*Math.exp(-e.deltaY*.0015));kick();},{passive:false});
+  var zb=document.getElementById('zoom');
+  zb.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  document.getElementById('zi').addEventListener('click',function(){tzm=cl(tzm*1.25);kick();});
+  document.getElementById('zo').addEventListener('click',function(){tzm=cl(tzm/1.25);kick();});
+  document.getElementById('zr').addEventListener('click',function(){tzm=1;trz=-40;trx=58;vz=vx=0;kick();});
+  var pts={},d0=0,z0=1;
+  function pd(){var k=Object.keys(pts);return Math.hypot(pts[k[0]][0]-pts[k[1]][0],pts[k[0]][1]-pts[k[1]][1]);}
+  cv.addEventListener('pointerdown',function(e){pts[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(pts).length===2){drag=null;cv.classList.remove('drag');d0=pd();z0=tzm;}});
+  window.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(pts).length===2&&d0){tzm=cl(z0*pd()/d0);kick();}});
+  function pup(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)d0=0;}
+  window.addEventListener('pointerup',pup);window.addEventListener('pointercancel',pup);
+  window.addEventListener('keydown',function(e){if(md.classList.contains('on'))return;if(e.key==='+'||e.key==='='){tzm=cl(tzm*1.25);kick();}if(e.key==='-'){tzm=cl(tzm/1.25);kick();}});
   window.addEventListener('keydown',function(e){if(e.key==='Escape')closeM();});
 })();
 </script>
