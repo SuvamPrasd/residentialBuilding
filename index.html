@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Residential building</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;--muted:#6f6f6f;--rule:#d0d0d0;--canvas:#ececec;--f1:#fff;--f2:#f1f1f1;--f3:#d9d9d9;--line:rgba(0,0,0,.85);--win:#111;--plate:#fafafa;--accent:#D97757;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{text-align:center;padding:22px 16px 14px;border-bottom:1px solid var(--rule)}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+header p{margin:4px 0 0;font-size:13px}
+main{flex:1;padding:16px 20px 20px;display:flex}
+#canvas{position:relative;flex:1;min-height:540px;height:calc(100vh - 120px);background:var(--canvas);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#canvas.drag{cursor:grabbing}
+#stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.floor,.bx,.env{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.env{pointer-events:none}
+.f{position:absolute;left:0;top:0;border:1px solid var(--line);background-color:var(--f2)}
+.f.top{background-color:var(--f1)}
+.f.s.b{background-color:var(--f3)}
+.f.bal{background-color:#fafafa}
+.f.w{background-image:repeating-linear-gradient(90deg,transparent 0 5px,var(--f3) 5px 7px,transparent 7px 26px),repeating-linear-gradient(90deg,var(--win) 0 13px,transparent 13px 26px);background-size:100% 11px;background-repeat:no-repeat;background-position:0 2px}
+.f.st{background-image:repeating-linear-gradient(0deg,transparent 0 5px,var(--f3) 5px 6px),linear-gradient(90deg,transparent 33%,var(--win) 33% 67%,transparent 67%)}
+.f.dr{background-image:linear-gradient(90deg,transparent 30%,var(--win) 30% 70%,transparent 70%);background-size:100% 75%;background-repeat:no-repeat;background-position:bottom}
+.plate,.road{position:absolute;left:0;top:0;border:1px solid var(--line);pointer-events:none}
+.plate{background:var(--plate)}
+.road{background-color:#cfcfcf;background-image:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 26px);background-size:100% 2px;background-repeat:no-repeat;background-position:center}
+.floor.hot .f{background-color:var(--accent)}
+@keyframes driveR{from{transform:translate3d(-270px,172px,0) rotateZ(0deg)}to{transform:translate3d(270px,172px,0) rotateZ(0deg)}}
+@keyframes driveL{from{transform:translate3d(270px,188px,0) rotateZ(180deg)}to{transform:translate3d(-270px,188px,0) rotateZ(180deg)}}
+@media (prefers-reduced-motion:reduce){.drv{animation-play-state:paused!important}}
+#cap{position:absolute;left:16px;top:14px;pointer-events:none;font-size:13px;line-height:1.5}
+#cap b{display:block;font-size:15px}
+#cap span,#hint{font-size:12px;color:var(--muted)}
+#hint{position:absolute;left:16px;bottom:12px;pointer-events:none}
+#tip{position:absolute;left:0;top:0;width:min(700px,calc(100% - 16px));background:#000;color:#fff;border:1px solid #fff;padding:18px 20px 12px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:5;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#tip.on{opacity:1}
+.t{display:grid;grid-template-columns:240px 1fr;gap:18px}
+#tip h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.kv,.rm{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px solid #333}
+.kv b,.rm b{font-weight:500}
+.kv span,.rm span{color:var(--muted);text-align:right}
+.kv b{color:#fff}
+.hd{font-size:12px;color:var(--muted);margin:12px 0 2px}
+.paper{background:#fff;padding:4px;align-self:start}
+.paper svg{display:block;width:100%;height:auto}
+.fn{font-size:11px;color:var(--muted);margin:10px 0 0}
+#tip{width:310px;background:var(--bg);color:var(--fg);border:1px solid var(--fg);padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#tip h2{font-size:18px}
+#tip .sub{margin:1px 0 8px}
+.t{grid-template-columns:1fr 104px;gap:12px}
+.kv,.rm{border-bottom:1px solid var(--rule)}
+.kv b{color:var(--fg)}
+.paper{border:1px solid var(--fg)}
+#modal{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--fg);overflow:auto}
+#modal.on{display:block}
+.mbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 24px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.mbar b{font-size:15px}
+#mx{font:inherit;font-size:13px;background:var(--fg);color:var(--bg);border:0;padding:8px 16px;cursor:pointer}
+#mx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mt{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:36px;max-width:1200px;margin:0 auto;padding:28px 24px 24px}
+#mb h2{font-size:34px;margin:0;letter-spacing:-.02em}
+#mb .sub{font-size:15px}
+#mb .kv,#mb .rm{font-size:14px;padding:7px 0}
+#mb .fn{max-width:1200px;margin:0 auto;padding:0 24px 32px}
+@media (max-width:760px){.mt{grid-template-columns:1fr}.mt .paper{order:-1}}
+@media (max-width:640px){main{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>Residential building</h1><p>View</p></header>
+<main>
+  <div id="canvas">
+    <div id="stage"></div>
+    <div id="cap"><b>Sector 20, Kharghar, Navi Mumbai</b><span>20 floors · sample data</span></div>
+    <div id="hint">Drag to rotate. Hover a floor for a preview, click for full details.</div>
+    <div id="tip" role="status"></div>
+  </div>
+</main>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Floor details"><div class="mbar"><b>Residential building · Sector 20, Kharghar, Navi Mumbai</b><button id="mx">Close</button></div><div id="mb"></div></div>
+<script>
+(function(){
+  var N=20,H=24,W=190,D=120,rx=58,rz=-40,scale=1,drag=null,cur=-1;
+  var cv=document.getElementById('canvas'),stage=document.getElementById('stage'),tip=document.getElementById('tip'),floorEls=[];
+
+  /* ---- floor plans (feet): name,x,y,w,h ---- */
+  var LAY={
+   g:'Entrance Lobby,0,0,14,12;Lift Lobby,14,0,8,12;Society Office,22,0,10,12;Security,32,0,8,6;Meter Room,32,6,8,6;Stilt Parking,0,12,40,18',
+   a:'Master Bedroom,0,0,12,12;Bathroom 1,12,0,6,8;Kitchen,18,0,12,8;Living Room,12,8,18,7;Dining,12,15,18,5;Bedroom 2,0,12,12,12;Bathroom 2,0,24,6,6;Balcony,12,20,18,5',
+   b:'Master Bedroom,0,0,13,12;Bathroom 1,13,0,6,9;Kitchen,19,0,10,9;Utility,29,0,7,9;Living Room,13,9,13,11;Dining,26,9,10,11;Bedroom 2,0,12,12,11;Bedroom 3,12,20,12,11;Bathroom 2,0,23,6,8;Bathroom 3,24,25,6,6;Balcony,24,20,12,5',
+   c:'Study,0,0,7,11;Bedroom 2,7,0,8,11;Bedroom 3,15,0,8,11;Front Porch,23,0,10,7;Storage,33,0,9,7;Utility,42,0,6,7;Master Bedroom,0,11,14,15;Passage,14,11,9,6;Entry,23,7,9,9;Bathroom 1,32,7,7,7;Kitchen,39,7,9,9;Bathroom 2,14,17,9,9;Dining Room,23,16,25,10;Living Room,15,26,16,10;Balcony,0,26,15,10;Terrace,31,26,17,10'
+  };
+  function parse(k){return LAY[k].split(';').map(function(s){var p=s.split(',');return{n:p[0],x:+p[1],y:+p[2],w:+p[3],h:+p[4]};});}
+  var OUT=/Balcony|Terrace|Porch|Parking/;
+  function spec(f){
+    var s=f===1?{k:'g',u:0,t:'Lobby, society office and stilt parking'}:f<=8?{k:'a',u:4,t:'2 BHK apartments'}:f<=16?{k:'b',u:3,t:'3 BHK apartments'}:{k:'c',u:2,t:'3 BHK + study, premium'};
+    s.rooms=parse(s.k);
+    s.carpet=0;s.rooms.forEach(function(r){r.a=r.w*r.h;if(!OUT.test(r.n))s.carpet+=r.a;});
+    if(s.u){s.bu=Math.round(s.carpet*1.2/10)*10;s.price=s.bu*(11000+40*(f-1));}
+    s.view=f<=5?'Garden and podium':f<=12?'Society grounds and road':f<=16?'Central Park side':'Pandavkada hills, Central Park';
+    return s;
+  }
+  function ord(n){var a=['th','st','nd','rd'],v=n%100;return n+(a[(v-20)%10]||a[v]||a[0]);}
+  function fmt(n){return n.toLocaleString('en-IN');}
+
+  function plan(rooms,mini){
+    var s=7.4,bw=0,bh=0;rooms.forEach(function(r){bw=Math.max(bw,r.x+r.w);bh=Math.max(bh,r.y+r.h);});
+    var o='<svg viewBox="0 0 '+(bw*s+28)+' '+(bh*s+34)+'" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif"><g transform="translate(14,22)">';
+    rooms.forEach(function(r){
+      var X=r.x*s,Y=r.y*s,w=r.w*s,h=r.h*s,out=OUT.test(r.n);
+      o+='<rect x="'+X+'" y="'+Y+'" width="'+w+'" height="'+h+'" fill="'+(out?'#e6e6e6':'#fff')+'" stroke="#000" stroke-width="'+(out?1.5:3.2)+'"/>';
+      if(!mini&&!out&&r.w>=6&&r.h>=6){var d=Math.min(3,r.w-3.5)*s,hx=X+w-4;
+        o+='<path d="M'+(hx-d)+' '+(Y+h)+'H'+hx+'" stroke="#fff" stroke-width="4.6"/><path d="M'+hx+' '+(Y+h-d)+'V'+(Y+h)+'M'+hx+' '+(Y+h-d)+'A'+d+' '+d+' 0 0 0 '+(hx-d)+' '+(Y+h)+'" fill="none" stroke="#000" stroke-width=".8"/>';}
+      var ln=r.n.length>10&&r.n.indexOf(' ')>0?[r.n.split(' ')[0],r.n.split(' ').slice(1).join(' ')]:[r.n];
+      ln.push(Math.round(r.a)+' sq ft');
+      var fs=w<62?6.5:8,y0=Y+h/2-(ln.length-1)*fs*.6+fs*.35;
+      if(!mini)ln.forEach(function(t,i){o+='<text x="'+(X+w/2)+'" y="'+(y0+i*fs*1.25)+'" text-anchor="middle" font-size="'+fs+'" fill="#000"'+(i===ln.length-1?' fill-opacity=".7"':'')+'>'+t+'</text>';});
+      if(!mini&&r.y===0)o+='<text x="'+(X+w/2)+'" y="-7" text-anchor="middle" font-size="7" fill="#444">'+r.w+"'0\""+'</text>';
+    });
+    return o+'</g></svg>';
+  }
+  var cache={};
+  function tipHTML(f){
+    var s=spec(f),kv=function(a,b){return '<div class="kv"><b>'+a+'</b><span>'+b+'</span></div>';},k=kv('Level','+'+(f-1)*10+' ft');
+    k+=s.u?kv('Units',s.u)+kv('Carpet',fmt(s.carpet)+' sq ft')+kv('Built-up',fmt(s.bu)+' sq ft')+kv('Price','\u20b9'+(s.price/1e7).toFixed(2)+' Cr'):kv('Plate','4,000 sq ft')+kv('Parking','24 cars')+kv('Lifts','3');
+    return '<h2>'+ord(f)+' floor</h2><div class="sub">'+s.t+'</div><div class="t"><div>'+k+'</div><div class="paper">'+plan(s.rooms,true)+'</div></div><p class="fn">Click for full details</p>';
+  }
+  function fullHTML(f){
+    if(cache[f])return cache[f];
+    var s=spec(f),kv=function(a,b){return '<div class="kv"><b>'+a+'</b><span>'+b+'</span></div>';},k='';
+    k+=kv('Level','+'+(f-1)*10+' ft above ground');
+    if(s.u){
+      k+=kv('Units on this floor',s.u)+kv('Carpet area / unit',fmt(s.carpet)+' sq ft')+kv('Built-up area / unit',fmt(s.bu)+' sq ft')+kv('Common area',fmt(4000-s.u*s.bu)+' sq ft')+kv('Floor plate','4,000 sq ft')+kv('View',s.view)+kv('Indicative price','\u20b9'+(s.price/1e7).toFixed(2)+' Cr')+kv('Maintenance','\u20b9 3.5 / sq ft / month')+kv('Ceiling height','9 ft 6 in')+kv('Flooring','Vitrified tiles')+kv('Parking','1 covered stilt slot')+kv('Lifts','2 passenger, 1 stretcher');
+    } else {
+      k+=kv('Floor plate','4,000 sq ft')+kv('Covered parking','24 cars')+kv('Lifts','2 passenger, 1 stretcher')+kv('Power backup','Lifts and common areas');
+    }
+    var rm=s.rooms.map(function(r){return '<div class="rm"><b>'+r.n+'</b><span>'+fmt(r.a)+' sq ft</span></div>';}).join('');
+    return cache[f]='<div class="mt"><div><h2>'+ord(f)+' floor</h2><div class="sub">'+s.t+'</div>'+k+'<div class="hd">'+(s.u?'Rooms in each unit':'Spaces')+'</div>'+rm+'</div><div class="paper">'+plan(s.rooms)+'</div></div><p class="fn">Sample data. Areas and prices are indicative, not an offer.</p>';
+  }
+
+  /* ---- 3D helpers ---- */
+  function el(c){var d=document.createElement('div');d.className=c;return d;}
+  function face(cls,w,h,tf,col){var d=el('f '+cls);d.style.cssText='width:'+w+'px;height:'+h+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-h/2)+'px;transform:'+tf;if(col){d.style.backgroundColor=col;d.style.borderColor='rgba(0,0,0,.6)';}return d;}
+  function box(par,cx,cy,w,d,z,h,o){
+    o=o||{};var g=el('bx'),a=o.all||'',c=o.col;g.style.transform='translate3d('+cx+'px,'+cy+'px,'+z+'px)';
+    g.appendChild(face('top '+a,w,d,'translateZ('+h+'px)',c&&c[0]));
+    [0,90,180,270].forEach(function(r,k){
+      var odd=k%2,sw=odd?d:w,off=odd?w/2:d/2;
+      g.appendChild(face('s '+(odd?'b ':'')+a+' '+((o.s&&o.s[k])||''),sw,h,'translateZ('+h/2+'px) rotateZ('+r+'deg) translateY('+off+'px) rotateX(90deg)',c&&c[odd?2:1]));
+    });
+    par.appendChild(g);
+  }
+
+  /* ---- site ---- */
+  var plate=el('plate');plate.style.cssText+='width:440px;height:380px;margin-left:-220px;margin-top:-190px;transform:translate3d(0,25px,-2px)';stage.appendChild(plate);
+  var road=el('road');road.style.cssText+='width:440px;height:30px;margin-left:-220px;margin-top:-15px;transform:translate3d(0,180px,-1px)';stage.appendChild(road);
+  var env=el('env');stage.appendChild(env);
+  function pl(w,h,tf,bg,clip){var d=el('pl');d.style.cssText='position:absolute;left:0;top:0;width:'+w+'px;height:'+h+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-h/2)+'px;transform:'+tf+';background:'+bg+(clip?';clip-path:'+clip:'');return d;}
+  function grp(x,y){var g=el('bx');g.style.transform='translate3d('+x+'px,'+y+'px,0)';env.appendChild(g);return g;}
+  function ptri(g,x,y,s,h,z,cols,rot){
+    var p=el('bx'),th=Math.atan(s/2/h)*180/Math.PI,L=Math.sqrt(h*h+s*s/4);
+    p.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateZ('+(rot||0)+'deg)';g.appendChild(p);
+    [0,90,180,270].forEach(function(a,k){p.appendChild(pl(s,L,'rotateZ('+a+'deg) translate3d(0,'+s/4+'px,'+h/2+'px) rotateX('+(th-90)+'deg)',cols[k%cols.length],'polygon(50% 0,100% 100%,0 100%)'));});
+  }
+  function hexp(g,x,y,z,r,h,cols){
+    var p=el('bx');p.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px)';g.appendChild(p);
+    p.appendChild(pl(2*r,1.732*r,'translateZ('+h+'px)',cols[0],'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)'));
+    for(var k=0;k<6;k++)p.appendChild(pl(r,h,'translateZ('+h/2+'px) rotateZ('+k*60+'deg) translateY('+.866*r+'px) rotateX(90deg)',cols[1+k%3]));
+  }
+  var GN=['#3ccf6e','#1e9a4a','#177a3a','#26b058'],PN=['#1fae56','#0f7a3a','#16944c','#0c6a32'],OR=['#ffa43a','#f58a16','#e07408','#ff9a26'],RD=['#e23d52','#b8223a','#9c182f','#cc2c44'],BR=['#8a5a35','#6b4226','#52321c'];
+  function tree(x,y,t){
+    var g=grp(x,y);
+    box(env,x,y,34,34,0,3,{col:['#8fd14f','#7a4a28','#5e371d']});
+    box(env,x,y,5,5,3,t===1?7:t===2?9:16,{col:BR});
+    if(t===0){hexp(g,0,0,17,9,7,GN);hexp(g,-9,4,12,6,6,GN);hexp(g,8,-5,21,6,6,GN);}
+    else if(t===1){ptri(g,0,0,22,16,9,PN,45);ptri(g,0,0,18,14,17,PN,45);ptri(g,0,0,13,12,25,PN,45);}
+    else if(t===2){ptri(g,0,0,12,28,11,OR,0);ptri(g,-6,4,9,20,11,OR,20);ptri(g,6,-3,9,22,11,OR,-15);}
+    else{hexp(g,0,0,18,10,8,RD);hexp(g,-9,5,13,6,6,OR);hexp(g,8,-5,22,6,6,RD);}
+  }
+  var CT={sedan:[44,6,-12,8,-6,2,6],hatch:[36,6,-13,9,-12,3,6.5],suv:[44,8,-17,10,-15,4,7],van:[46,8,-22,17,-22,10,9]};
+  function car(x,y,rot,k,c){
+    var q=CT[k],L=q[0],hb=q[1],c0=q[2],c1=q[3],r0=q[4],r1=q[5],hc=q[6],Wd=18,zb=2+hb,gl='#2b2b2b',g=grp(x,y),cx=(c0+c1)/2;
+    g.style.transform+=' rotateZ('+rot+'deg)';
+    box(g,0,0,L,Wd,2,hb,{col:[c[0],c[1],c[1]]});
+    [-1,1].forEach(function(s){g.appendChild(pl(c1-c0,hc,'translate3d('+cx+'px,'+s*(Wd/2-1)+'px,'+(zb+hc/2)+'px) rotateX(90deg)',gl,'polygon('+(r0-c0)/(c1-c0)*100+'% 0,'+(r1-c0)/(c1-c0)*100+'% 0,100% 100%,0 100%)'));});
+    g.appendChild(pl(r1-r0,Wd-2,'translate3d('+(r0+r1)/2+'px,0,'+(zb+hc)+'px)',c[0]));
+    g.appendChild(pl(Math.hypot(c1-r1,hc),Wd-2,'translate3d('+(r1+c1)/2+'px,0,'+(zb+hc/2)+'px) rotateY('+Math.atan2(hc,c1-r1)*180/Math.PI+'deg)',gl));
+    g.appendChild(pl(Math.hypot(r0-c0,hc),Wd-2,'translate3d('+(c0+r0)/2+'px,0,'+(zb+hc/2)+'px) rotateY('+(-Math.atan2(hc,r0-c0)*180/Math.PI)+'deg)',gl));
+    [-1,1].forEach(function(sx){[-1,1].forEach(function(sy){g.appendChild(pl(8,8,'translate3d('+sx*(L/2-9)+'px,'+sy*(Wd/2+.3)+'px,3.5px) rotateX(90deg)','radial-gradient(circle,#bbb 0 30%,#111 34%)','circle(50%)'));});});
+  }
+  [[-150,-75],[150,-75],[-150,0],[150,0],[-110,-110],[110,-110],[-180,70],[180,70],[135,105],[0,-120]].forEach(function(p,i){tree(p[0],p[1],i%4);});
+  var WH=['#fff','#d8d8d8','#a8a8a8'],GR=['#9a9a9a','#777','#555'],BK=['#444','#2e2e2e','#1f1f1f'];
+  car(-125,118,90,'sedan',WH);car(-100,118,90,'suv',BK);car(-75,118,90,'hatch',GR);car(105,118,90,'van',WH);function drive(k,c,dir,dur,del){car(0,0,0,k,c);var g=env.lastChild;g.className+=' drv';g.style.animation='drive'+(dir>0?'R':'L')+' '+dur+'s linear '+del+'s infinite';}
+  drive('sedan',GR,1,14,-2);drive('hatch',WH,1,14,-9);drive('suv',WH,-1,16,-4);drive('van',BK,-1,16,-12);
+
+  /* ---- building ---- */
+  for(var i=0;i<N;i++){
+    var f=i+1,g=el('floor');g.dataset.i=f;g.style.transform='translateZ('+(i*H)+'px)';
+    box(g,0,0,W,D,0,H,{s:['w','w','w','w']});
+    box(g,0,59,46,34,0,H-.5,{s:[f===1?'dr':'st','','','']});
+    box(g,-62,66,54,14,1,10,{all:'bal'});box(g,62,66,54,14,1,10,{all:'bal'});
+    box(g,-102,0,14,46,1,10,{all:'bal'});box(g,102,0,14,46,1,10,{all:'bal'});
+    if(f===1)box(g,0,85,60,18,17,3,{all:'bal'});
+    if(f===N){box(g,0,0,198,128,H,4);box(g,0,59,46,34,H+4,22);box(g,-60,-30,12,12,H+4,14);box(g,70,-22,10,10,H+4,10);}
+    stage.appendChild(g);floorEls.push(g);
+  }
+
+  /* ---- view ---- */
+  function apply(){stage.style.transform='scale('+scale+') rotateX('+rx+'deg) rotateZ('+rz+'deg) translateZ('+(-H*N/2)+'px)';}
+  function fit(){var r=cv.getBoundingClientRect();scale=Math.max(.4,Math.min(r.height/640,r.width/560,1.4));apply();}
+  window.addEventListener('resize',fit);fit();
+
+  function setHot(i){
+    if(i===cur)return;
+    if(cur>0)floorEls[cur-1].classList.remove('hot');
+    cur=i;
+    if(i>0){floorEls[i-1].classList.add('hot');tip.innerHTML=tipHTML(i);tip.classList.add('on');}else tip.classList.remove('on');
+  }
+  function place(e){
+    var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tw=tip.offsetWidth,th=tip.offsetHeight;
+    var tx=x+28;if(tx+tw>r.width-8)tx=x-tw-28;tx=Math.max(8,Math.min(tx,r.width-tw-8));
+    tip.style.transform='translate('+tx+'px,'+Math.max(8,Math.min(y-th/2,r.height-th-8))+'px)';
+  }
+  cv.addEventListener('pointermove',function(e){
+    if(drag)return;
+    var f=e.target.closest&&e.target.closest('.floor');
+    setHot(f?+f.dataset.i:-1);if(f)place(e);
+  });
+  cv.addEventListener('pointerdown',function(e){var f=e.target.closest&&e.target.closest('.floor');drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,f:f?+f.dataset.i:0};cv.classList.add('drag');setHot(-1);});
+  window.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    rz+=(e.clientX-drag.x)*.5;rx=Math.max(20,Math.min(85,rx+(e.clientY-drag.y)*.4));
+    if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>6)drag.mv=1;drag.x=e.clientX;drag.y=e.clientY;apply();
+  });
+  function end(e){if(drag&&!drag.mv&&drag.f&&e&&e.type==='pointerup')openM(drag.f);drag=null;cv.classList.remove('drag');}
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',function(){if(!drag)setHot(-1);});
+  var md=document.getElementById('modal'),mb=document.getElementById('mb'),mx=document.getElementById('mx');
+  function openM(f){mb.innerHTML=fullHTML(f);md.classList.add('on');md.scrollTop=0;mx.focus();}
+  function closeM(){md.classList.remove('on');}
+  mx.addEventListener('click',closeM);
+  window.addEventListener('keydown',function(e){if(e.key==='Escape')closeM();});
+})();
+</script>
+</body>
+</html>
