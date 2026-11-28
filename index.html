@@ -67,16 +67,6 @@ main{flex:1;padding:16px 20px 20px;display:flex}
 .sb{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .4s ease-in-out,opacity .3s ease-in-out}
 .sb>div{overflow:hidden;min-height:0}
 #score.c .sb{grid-template-rows:0fr;opacity:0}
-@keyframes bob{from{transform:translateZ(1.6px)}to{transform:translateZ(2.6px)}}
-.bob{animation:bob .45s ease-in-out infinite alternate}
-.ppl .f{border:0!important}
-@keyframes sw{from{transform:rotateX(26deg)}to{transform:rotateX(-26deg)}}
-@keyframes boardA{0%,77%{transform:translate3d(-185px,153px,0);opacity:1}85%{transform:translate3d(-185px,165px,0);opacity:1}88%{transform:translate3d(-185px,168px,0);opacity:0}94%{transform:translate3d(-185px,153px,0);opacity:0}100%{transform:translate3d(-185px,153px,0);opacity:1}}
-@keyframes boardB{0%,79%{transform:translate3d(-173px,155px,0);opacity:1}87%{transform:translate3d(-173px,166px,0);opacity:1}90%{transform:translate3d(-173px,168px,0);opacity:0}94%{transform:translate3d(-173px,155px,0);opacity:0}100%{transform:translate3d(-173px,155px,0);opacity:1}}
-@keyframes alightB{0%,17.5%{transform:translate3d(185px,168px,0) rotateZ(180deg);opacity:0}18%{transform:translate3d(185px,168px,0) rotateZ(180deg);opacity:1}20%{transform:translate3d(185px,154px,0) rotateZ(180deg)}21%{transform:translate3d(185px,154px,0) rotateZ(90deg)}45%{transform:translate3d(30px,154px,0) rotateZ(90deg)}46%{transform:translate3d(30px,154px,0) rotateZ(152deg)}55%{transform:translate3d(0,98px,0) rotateZ(152deg);opacity:1}57%{transform:translate3d(0,98px,0) rotateZ(152deg);opacity:0}99%{transform:translate3d(0,98px,0) rotateZ(152deg);opacity:0}100%{transform:translate3d(185px,168px,0) rotateZ(180deg);opacity:0}}
-@keyframes pDrive{0%{transform:translate3d(0,98px,0) rotateZ(94deg);opacity:0}2%{transform:translate3d(0,98px,0) rotateZ(94deg);opacity:1}14%{transform:translate3d(-87px,92px,0) rotateZ(94deg);opacity:1}15%{transform:translate3d(-87px,93px,0) rotateZ(0deg);opacity:1}18%{transform:translate3d(-87px,118px,0) rotateZ(0deg);opacity:1}20%{transform:translate3d(-87px,118px,0) rotateZ(0deg);opacity:0}82%{transform:translate3d(-87px,118px,0) rotateZ(180deg);opacity:0}83%{transform:translate3d(-87px,118px,0) rotateZ(180deg);opacity:1}87%{transform:translate3d(-87px,92px,0) rotateZ(180deg);opacity:1}88%{transform:translate3d(-87px,92px,0) rotateZ(274deg);opacity:1}98%{transform:translate3d(0,98px,0) rotateZ(274deg);opacity:1}100%{transform:translate3d(0,98px,0) rotateZ(274deg);opacity:0}}
-@keyframes pMkt{0%{transform:translate3d(-226px,34px,0) rotateZ(0deg);opacity:0}1%{transform:translate3d(-226px,34px,0) rotateZ(0deg);opacity:1}10%{transform:translate3d(-226px,90px,0) rotateZ(0deg);opacity:1}11%{transform:translate3d(-226px,90px,0) rotateZ(-90deg);opacity:1}48%{transform:translate3d(-20px,90px,0) rotateZ(-90deg);opacity:1}49%{transform:translate3d(-20px,90px,0) rotateZ(-68deg);opacity:1}52%{transform:translate3d(0,98px,0) rotateZ(-68deg);opacity:1}54%{transform:translate3d(0,98px,0) rotateZ(-68deg);opacity:0}99%{transform:translate3d(0,98px,0) rotateZ(-68deg);opacity:0}100%{transform:translate3d(-226px,34px,0) rotateZ(0deg);opacity:0}}
-@keyframes carLoop{0%,21.4%{transform:translate3d(-100px,118px,0) rotateZ(90deg);opacity:1}26.8%{transform:translate3d(-100px,150px,0) rotateZ(90deg)}30.4%{transform:translate3d(-92px,172px,0) rotateZ(0deg)}50%{transform:translate3d(380px,172px,0) rotateZ(0deg);opacity:1}50.5%{transform:translate3d(380px,172px,0) rotateZ(0deg);opacity:0}50.6%{transform:translate3d(-380px,172px,0) rotateZ(0deg);opacity:0}51%{transform:translate3d(-380px,172px,0) rotateZ(0deg);opacity:1}67.9%{transform:translate3d(-92px,172px,0) rotateZ(0deg)}71.4%{transform:translate3d(-100px,150px,0) rotateZ(90deg)}76.8%,100%{transform:translate3d(-100px,118px,0) rotateZ(90deg);opacity:1}}
 #tip{position:absolute;left:0;top:0;width:min(700px,calc(100% - 16px));background:#000;color:#fff;border:1px solid #fff;padding:18px 20px 12px;pointer-events:none;opacity:0;transition:opacity .18s ease-in-out,transform .22s ease-in-out;z-index:5;box-shadow:0 18px 50px rgba(0,0,0,.7)}
 #tip.on{opacity:1}
 .t{display:grid;grid-template-columns:240px 1fr;gap:18px}
@@ -338,32 +328,6 @@ main{flex:1;padding:16px 20px 20px;display:flex}
   function openM(f){setHot(-1);mb.innerHTML=fullHTML(f);md.classList.add('on');md.scrollTop=0;mx.focus();}
   function closeM(){md.classList.remove('on');}
   mx.addEventListener('click',closeM);
-  /* people and the departing car */
-  car(0,0,0,'suv',BK);var dc=env.lastChild;dc.className+=' drv';dc.style.animation='carLoop 28s linear infinite';
-  function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f<0?0:255,p=Math.abs(f);return 'rgb('+Math.round(r+(t-r)*p)+','+Math.round(g+(t-g)*p)+','+Math.round(b+(t-b)*p)+')';}
-  function tri(h){return [shade(h,.22),h,shade(h,-.22)];}
-  function person(o,anim,dur,del){
-    var g=grp(0,0),b=el('bx'),K=.8,SK='#f4a58a';
-    g.className+=' drv ppl';g.appendChild(b);if(o.w)b.className+=' bob';
-    function bx(x,y,w,d,z,h,c,P){box(P||b,x*K,y*K,w*K,d*K,z*K,h*K,{col:tri(c)});}
-    function lm(x,pz,rev){var o2=el('bx'),i=el('bx');o2.style.transform='translate3d('+x*K+'px,0,'+pz*K+'px)';o2.appendChild(i);b.appendChild(o2);if(o.w)i.style.animation='sw .45s ease-in-out infinite '+(rev?'alternate-reverse':'alternate');return i;}
-    [lm(-2.2,9.6),lm(2.2,9.6,1)].forEach(function(L){bx(0,.9,3.2,5.2,-9.6,1.6,o.sh,L);bx(0,0,3,3,-8,8,(o.t==='f'||o.t==='s')?SK:o.p,L);if(o.t==='s')bx(0,0,3.2,3.2,-4,4,o.p,L);});
-    if(o.t==='f')bx(0,0,8.4,4.6,5.6,4,o.p);
-    
-    
-    bx(0,0,8,4.4,9.6,8.5,o.s);
-    [-1,1].forEach(function(s){var A=lm(s*5,18.1,s<0);bx(0,0,2,2.6,-7.5,4.5,SK,A);bx(0,0,2.4,3,-3,3,o.s,A);});
-    bx(0,0,6.4,6.4,18.1,6.4,SK);bx(0,0,7,7,24.5,2.2,o.h);
-    bx(0,-4.2,7,2.2,o.l?14:18.9,o.l?12.7:7.8,o.h);
-    if(o.q)bx(0,-5.8,2.6,2.2,19,5,o.h);
-    g.style.animation=anim+' '+dur+'s linear '+(del||0)+'s infinite';
-  }
-  person({s:'#e8e8e8',p:'#d9a021',h:'#6a2218',sh:'#3a1410',t:'s'},'boardA',14);
-  person({s:'#f0449a',p:'#9b3394',h:'#6a2218',sh:'#3a1410',t:'f',l:1},'boardB',14);
-  person({s:'#ffc01e',p:'#232163',h:'#26201e',sh:'#111111',w:1},'alightB',28);
-  person({s:'#8fd3f5',p:'#e4402e',h:'#6a2218',sh:'#3a1410',w:1},'pDrive',28);
-  person({s:'#1fae9b',p:'#2e3a8c',h:'#26201e',sh:'#111111',t:'f',l:1,w:1},'pMkt',30);
-  person({s:'#f0452f',p:'#2e3a8c',h:'#ffd02a',sh:'#f0452f',t:'s',q:1,w:1},'pMkt',30,-15);
   /* verification scorecard */
   var SC=[['Ownership','Seller identity and ownership documents','v'],['RERA registration','Registration details and project status','v'],['Building approvals','Approved plans and relevant permissions','p'],['Price transparency','Price breakdown and additional charges','v'],['Seller identity','Owner or authorised representative','v']];
   var ICV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',ICP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6.5V12l3.5 2"/></svg>';
